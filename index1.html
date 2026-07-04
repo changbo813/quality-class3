@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>物流质量 · 五维观察 - 课堂互动</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; background: #f8fafc; }
+        .type-btn { transition: all 0.2s; border: 2px solid #e5e7eb; }
+        .type-btn.active { border-color: #2563eb; background: #eff6ff; color: #2563eb; }
+        .hidden-section { display: none !important; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .dim-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin: 2px; }
+        .tag-met { background: #dbeafe; color: #1e40af; }
+        .tag-missing { background: #fee2e2; color: #991b1b; }
+        .tag-none { background: #f3f4f6; color: #9ca3af; }
+        .report-section { page-break-inside: avoid; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">质</div>
+                <span class="font-bold text-gray-800">物流质量 · 五维观察</span>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="showSection('student')" id="nav-student" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white">学生端</button>
+                <button onclick="showSection('teacher')" id="nav-teacher" class="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">教师端</button>
+            </div>
+        </div>
+    </nav>
+
+    <section id="student-section" class="max-w-xl mx-auto px-4 py-8 fade-in">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-medium mb-4">
+                <span>📦</span> 课堂互动
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">说说你最近的一次收货</h1>
+            <p class="text-gray-500 text-sm leading-relaxed">请列举一个你最近收到的快递/外卖，它满足了哪些质量特性？缺失了哪些？</p>
+        </div>
+        <form id="studentForm" onsubmit="submitForm(event)" class="space-y-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-3">类型选择</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="type-btn active rounded-xl p-4 flex flex-col items-center gap-2 cursor-pointer bg-white" onclick="selectType(this, 'express')" id="type-express">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span class="font-medium">快递</span>
+                    </div>
+                    <div class="type-btn rounded-xl p-4 flex flex-col items-center gap-2 cursor-pointer bg-white" onclick="selectType(this, 'food')" id="type-food">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        <span class="font-medium">外卖</span>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">称呼 <span class="text-gray-400 font-normal">(选填)</span></label>
+                <input type="text" id="nickname" placeholder="例如：小李" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all bg-white">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">你收到的是什么？</label>
+                <input type="text" id="itemName" required placeholder="例如：一份麻辣烫 / 一双运动鞋" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all bg-white">
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="block text-sm font-medium text-gray-700">它满足了哪些？</label>
+                    <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">满足的方面</span>
+                </div>
+                <textarea id="metText" rows="3" required placeholder="例如：送达准时、包装完好、价格合适……请自由填写你感受到的优点" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all resize-none bg-white text-sm leading-relaxed"></textarea>
+                <p class="text-xs text-gray-400 mt-1">提示：可以从功能、时效、安全、价格等角度自由描述</p>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="block text-sm font-medium text-gray-700">它缺失了哪些？</label>
+                    <span class="text-xs text-red-600 bg-red-50 px-2 py-0.5 rounded-full">缺失的方面</span>
+                </div>
+                <textarea id="missingText" rows="3" required placeholder="例如：保温不够、包装过度、餐具不牢固……请自由填写你感受到的不足" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-red-500 focus:ring-2 focus:ring-red-100 outline-none transition-all resize-none bg-white text-sm leading-relaxed"></textarea>
+                <p class="text-xs text-gray-400 mt-1">提示：可以从功能缺陷、时效延误、安全隐患、价格偏高等角度自由描述</p>
+            </div>
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl text-lg shadow-lg shadow-blue-200 transition-all active:scale-95">提交观点</button>
+            <p class="text-center text-xs text-gray-400">你的观点将匿名汇总到课堂大屏</p>
+        </form>
+        <div id="successMessage" class="hidden text-center py-16 fade-in">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">提交成功！</h3>
+            <p class="text-gray-500 mb-6">感谢你的参与，观点已汇总至课堂大屏</p>
+            <button onclick="resetForm()" class="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors">再评一个</button>
+        </div>
+    </section>
+
+    <section id="teacher-section" class="hidden-section max-w-5xl mx-auto px-4 py-8 fade-in">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 mb-6">
+            <div class="flex flex-col md:flex-row items-center gap-6">
+                <div class="flex-1 w-full">
+                    <h2 class="text-xl font-bold text-gray-800 mb-2 flex items-center gap-2"><span>📱</span> 学生入口</h2>
+                    <p class="text-gray-500 text-sm mb-4">请学生微信扫一扫，或直接在浏览器打开下方链接</p>
+                    <div class="bg-gray-50 rounded-lg p-3 mb-3">
+                        <p class="text-xs text-gray-400 mb-1">页面链接</p>
+                        <p id="currentUrl" class="text-sm font-mono text-blue-600 break-all"></p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="generateQR()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">重新生成</button>
+                        <button onclick="copyLink()" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">复制链接</button>
+                    </div>
+                </div>
+                <div class="flex-shrink-0">
+                    <div id="qrcode" class="p-3 bg-white rounded-xl border border-gray-200"></div>
+                </div>
+            </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+            <div class="bg-blue-600 rounded-xl p-4 text-center text-white">
+                <p class="text-2xl font-bold" id="statTotal">0</p>
+                <p class="text-xs opacity-90">总参与</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 text-center border border-gray-200">
+                <p class="text-2xl font-bold text-blue-600" id="statMetAvg">0</p>
+                <p class="text-xs text-gray-500">人均满足</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 text-center border border-gray-200">
+                <p class="text-2xl font-bold text-red-500" id="statMissingAvg">0</p>
+                <p class="text-xs text-gray-500">人均缺失</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 text-center border border-gray-200">
+                <p class="text-xl font-bold text-green-600" id="statTopMet">-</p>
+                <p class="text-xs text-gray-500">最满足</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 text-center border border-gray-200">
+                <p class="text-xl font-bold text-orange-500" id="statTopMissing">-</p>
+                <p class="text-xs text-gray-500">最缺失</p>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-200">
+                <h3 class="font-bold text-gray-800 mb-4 text-sm">满足情况统计（自动分析）</h3>
+                <canvas id="metChart"></canvas>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-200">
+                <h3 class="font-bold text-gray-800 mb-4 text-sm">缺失情况统计（自动分析）</h3>
+                <canvas id="missingChart"></canvas>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-200 mb-6">
+            <h3 class="font-bold text-gray-800 mb-4 text-sm">五维对比分析</h3>
+            <canvas id="compareChart" height="60"></canvas>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-6">
+            <button onclick="generateReport()" class="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 shadow-sm flex items-center gap-1.5"><span>📊</span> 生成报告</button>
+            <button onclick="exportData()" class="px-5 py-2.5 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 shadow-sm flex items-center gap-1.5"><span>📥</span> 导出数据</button>
+            <button onclick="loadDemoData()" class="px-5 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 flex items-center gap-1.5"><span>🎲</span> 演示数据</button>
+            <button onclick="clearAllData()" class="px-5 py-2.5 bg-red-50 text-red-600 rounded-lg font-medium hover:bg-red-100 flex items-center gap-1.5"><span>🗑️</span> 清空</button>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-200 mb-8">
+            <h3 class="font-bold text-gray-800 mb-4 text-sm">原始回答与自动归类</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 text-gray-500">
+                        <tr>
+                            <th class="px-3 py-2 text-left rounded-tl-lg w-8">#</th>
+                            <th class="px-3 py-2 text-left">物品</th>
+                            <th class="px-3 py-2 text-left">满足（原始）</th>
+                            <th class="px-3 py-2 text-left">系统归类</th>
+                            <th class="px-3 py-2 text-left">缺失（原始）</th>
+                            <th class="px-3 py-2 text-left">系统归类</th>
+                            <th class="px-3 py-2 text-left rounded-tr-lg">时间</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTable" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <div id="reportModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-800">课堂互动分析报告</h2>
+                <button onclick="closeReport()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200">✕</button>
+            </div>
+            <div id="reportContent" class="space-y-4"></div>
+            <div class="flex gap-2 mt-6 pt-4 border-t">
+                <button onclick="downloadReportPDF()" class="px-5 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">下载PDF</button>
+                <button onclick="closeReport()" class="px-5 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dimensionKeywords = {
+            performance: { name: '性能', icon: 'A', color: 'blue', keywords: ['功能','效果','好用','不好用','难用','口感','味道','好吃','难吃','新鲜','不新鲜','热乎','凉','冷','烫','温','变质','过期','破损','损坏','变形','外观','颜值','好看','难看','包装精美','包装简陋','大小','重量','规格','颜色','款式','尺码','色差','功能齐全','功能缺失','功能不全','效果差','功效','作用','运作','运行','表现','性能','质量','品质','质地','材料','材质','做工','工艺','精致','粗糙','细腻','顺滑','流畅','卡顿','延迟','响应','灵敏度','清晰度','音质','画质','分辨率','亮度','色彩','气味','香味','臭味','异味','口感','嚼劲','酥脆','软糯','爽滑','入味','咸','淡','甜','苦','辣','酸','涩','麻','鲜','香','臭','腥','膻','臊','馊','霉','烂','蔫','枯','萎','谢','败','坏','损','伤','残','缺','破','裂','碎','断','折','弯','曲','翘','扭','歪','斜','偏','倒','塌','陷','凹','凸','鼓','胀','瘪','扁','平','滑','糙','毛','刺','尖','利','钝','圆','方','长','短','宽','窄','厚','薄','深','浅','高','低','大','小','轻','重','软','硬','韧','脆','酥','松','紧','密','疏','稀','稠','浓','淡','清','浊','纯','杂','混','匀','均','衡','称','配','比','例','度','量','级','档','位','阶','层','段','节','点','项','条','款','目','类','种','型','式','样','版','代','期','批','号','码','序','列','排','名','次','等','级','别','属','性','质','特','征','点','面','线','体','形','状','态','势','况','景','象','貌','容','颜','色','彩','调','光','泽','亮','暗','明','昏','阴','晴','雾','霾','霜','露','雪','雨','风','云','烟','气','汽','雾','尘','灰','土','沙','泥','石','岩','矿','金','银','铜','铁','钢','铝','锡','铅','锌','镍','钛','钨','钼','钴','铬','锰','硅','碳','硫','磷','氮','氧','氢'] },
+            lifespan: { name: '寿命', icon: 'B', color: 'green', keywords: ['保质期','有效期','耐用','持久','使用期限','寿命','时间长','时间短','不耐用','容易坏','使用寿命','保存期限','临期','快过期','保鲜','变质','腐烂','发霉','长','短','久','暂','瞬','耐用性','耐久性','耐磨','耐腐','耐蚀','耐老化','耐磨损','耐疲劳','耐冲击','耐高温','耐低温','耐寒','耐热','耐湿','耐旱','耐涝','耐盐','耐酸','耐碱','耐油','耐溶剂','耐辐射','耐紫外线','耐臭氧','耐气候','耐候性','耐光性','耐水性','耐潮性','防锈','防腐','防霉','防蛀','防虫','防潮','防水','防火','防爆','防震','防磁','防静电','防辐射','防紫外线','防臭氧','防老化','防腐蚀','防磨损','防疲劳','防冲击','防高温','防低温','防寒','防热','防湿','防旱','防涝','防盐','防酸','防碱','防油','防溶剂','有效期至','保质期至','生产日期','制造日期','出厂日期','到期日','截止日','失效日','报废期','淘汰期','更新期','换代期','升级期','维护期','保养期','检修期','大修期','中修期','小修期','日常维护','定期保养','周期保养','预防性维护','预测性维护','状态监测','寿命评估','剩余寿命','设计寿命','技术寿命','经济寿命','物理寿命','功能寿命','服务寿命','操作寿命','存储寿命','待机寿命','休眠寿命','激活寿命','充电寿命','放电寿命','循环寿命','充放电次数','开关次数','启停次数','运行小时','工作小时','累计小时','累计里程','累计次数','累计周期'] },
+            reliability: { name: '可靠性', icon: 'C', color: 'purple', keywords: ['准时','按时','准时送达','延迟','迟到','晚点','超时','提前','守信','承诺','靠谱','稳定','一致','描述相符','图文不符','虚假宣传','货不对板','与描述一致','与图片一致','守时','拖延','延误','耽搁','可信赖','值得信赖','不靠谱','不可靠','经常出问题','故障','出错','失误','差错','差错率','故障率','失效率','可靠度','可用度','完好率','合格率','通过率','成功率','完成率','达成率','兑现率','履约率','守信率','诚信度','信用度','信誉度','声誉度','口碑','评价','评分','评级','排名','排序'] },
+            safety: { name: '安全性', icon: 'D', color: 'red', keywords: ['安全','卫生','干净','清洁','无污染','有毒','有害','异物','变质','发霉','腐烂','卫生条件','食品安全','隐私','信息泄露','包装破损','密封','漏气','不安全','危险','隐患','风险','中毒','过敏','不适','拉肚子','不干净','不卫生','有异味','污染','脏','细菌','病毒','消毒','杀菌','危害','伤害','损害','损伤','破坏','泄露','暴露','威胁','恐慌','担心','害怕','恐惧','不安','不放心','不信任','怀疑','质疑','投诉','举报','曝光','查处','整改','召回','下架','销毁','处理','处置','应急','救援','抢救','治疗','医治','救治','救护','护理','疗养','康复','恢复','痊愈','愈合','好转','改善','缓解','减轻','消除','清除','排除','解决','处理','应对','防范','预防','防止','杜绝','避免','减少','降低','控制','管理','监督','检查','检测','监测','监控','预警','预报','预测','评估','评价','鉴定','认证','许可','批准','备案','登记','注册','申报','报告','通报','公告','公示','公开','透明','公正','公平','合理','合法','合规','合格','达标','标准','规范','规程','规定','规则','制度','体系','机制','流程','程序','步骤','环节','节点','关口','防线','屏障','护盾','保障','保护','维护','捍卫','守护','守卫','看守','看管','看护','照料','照顾','关注','重视','注重','强调','突出','优先','首要','关键','核心','重点','重心','焦点','热点','难点','痛点','盲点','盲区','漏洞','缺陷','短板','弱项','软肋','要害','关键','命脉','生死','存亡','危机','危险','险情','灾情','疫情','病情','伤情','案情','情况','状况','形势','局面','态势','趋势','走向','方向','目标','目的','意图','打算','计划','方案','措施','办法','手段','途径','渠道','方式','方法','技巧','技能','能力','本领','本事','功夫','功力','修为','素养','素质','修养','涵养','底蕴','积淀','积累','沉淀','结晶','成果','成效','效果','效益','效率','效能','性能','功能','作用','价值','意义','重要性','必要性','紧迫性','严峻性','复杂性','艰巨性','挑战性','风险性','不确定性','不可预测性','不可控性','不可知性','不可见性','隐蔽性','潜伏性','突发性','偶然性','随机性','不确定性','不稳定性','不可靠性','不安全性','不健康性','不卫生性','不合格性','不达标性','不规范性','不合法性','不合规性','不合理性','不公正性','不公平性','不透明性','不公开性'] },
+            economy: { name: '经济性', icon: 'E', color: 'yellow', keywords: ['价格','便宜','贵','实惠','划算','性价比','优惠','折扣','券','红包','满减','配送费','运费','成本高','价格低','价格高','不值','太贵','促销','打折','包邮','运费','包装费','服务费','附加费','隐藏费用','额外收费','价格透明','价格合理','价格偏高','价格亲民','物美价廉','物超所值','价格公道','价格适当','价格适中','价格相宜','价格匹配','价格对应','价格相称','价格相当','价格等价','价格等值','价格等量','价格等质','价格等效','价格等能','价格等功','价格等利','价格等益','价格等用','价格等值','价格等价','价格等换','价格等交','价格等易','价格等贸','价格等商','价格等贾','价格等沽','价格等售','价格等卖','价格等买','价格等购','价格等采','价格等订','价格等定','价格等约','价格等契','价格等合','价格等议','价格等协','价格等谈','价格等商','价格等榷','价格等论','价格等评','价格等议','价格等决','价格等定','价格等裁','价格等判','价格等断','价格等决','价格等择','价格等选','价格等挑','价格等拣','价格等筛','价格等滤','价格等淘','价格等汰','价格等留','价格等弃','价格等舍','价格等取','价格等得','价格等失','价格等获','价格等收','价格等支','价格等付','价格等出','价格等纳','价格等缴','价格等交','价格等付','价格等偿','价格等赔','价格等补','价格等贴','价格等助','价格等援','价格等扶','价格等持','价格等帮','价格等助','价格等支','价格等撑','价格等顶','价格等扛','价格等担','价格等负','价格等荷','价格等载','价格等承','价格等受','价格等忍','价格等耐','价格等熬','价格等撑','价格等挺','价格等扛','价格等顶','价格等挡','价格等遮','价格等掩','价格等蔽','价格等盖','价格等覆','价格等罩','价格等笼','价格等罩','价格等套','价格等包','价格等裹','价格等装','价格等填','价格等充','价格等塞','价格等堵','价格等挡','价格等拦','价格等阻','价格等隔','价格等断','价格等截','价格等切','价格等割','价格等分','价格等裂','价格等破','价格等碎','价格等毁','价格等坏','价格等损','价格等伤','价格等害','价格等残','价格等缺','价格等失','价格等丢','价格等落','价格等掉','价格等坠','价格等降','价格等跌','价格等落','价格等滑','价格等坠','价格等沉','价格等陷','价格等落','价格等塌','价格等崩','价格等溃','价格等垮','价格等倒','价格等坍','价格等塌','价格等陷','价格等落','价格等坠','价格等掉','价格等跌','价格等降','价格等落','价格等减','价格等削','价格等缩','价格等压','价格等挤','价格等榨','价格等拧','价格等扭','价格等绞','价格等缠','价格等绕','价格等绑','价格等捆','价格等扎','价格等束','价格等缚','价格等系','价格等结','价格等扣','价格等锁','价格等关','价格等闭','价格等封','价格等堵','价格等塞','价格等填','价格等补','价格等充','价格等足','价格等够','价格等满','价格等盈','价格等溢','价格等余','价格等剩','价格等残','价格等留','价格等存','价格等积','价格等蓄','价格等储','价格等藏','价格等备','价格等贮','价格等囤','价格等积','价格等聚','价格等集','价格等收','价格等敛','价格等聚','价格等拢','价格等合','价格等并','价格等融','价格等汇','价格等交','价格等流','价格等通','价格等畅','价格等达','价格等顺','价格等利','价格等便','价格等捷','价格等快','价格等速','价格等迅','价格等疾','价格等猛','价格等烈','价格等强','价格等劲','价格等猛','价格等凶','价格等狠','价格等厉','价格等严','价格等峻','价格等苛','价格等刻','价格等酷','价格等残','价格等暴','价格等虐','价格等残','价格等忍','价格等酷','价格等惨','价格等悲','价格等凄','价格等凉','价格等冷','价格等寒','价格等冻','价格等冰','价格等霜','价格等雪','价格等露','价格等雾','价格等云','价格等烟','价格等气','价格等汽','价格等雾','价格等霾','价格等尘','价格等灰','价格等土','价格等沙','价格等泥','价格等石','价格等岩','价格等矿','价格等金','价格等银','价格等铜','价格等铁','价格等钢','价格等铝','价格等锡','价格等铅','价格等锌','价格等镍','价格等钛','价格等钨','价格等钼','价格等钴','价格等铬','价格等锰','价格等硅','价格等碳','价格等硫','价格等磷','价格等氮','价格等氧','价格等氢'] }
+        };
+
+        let responses = JSON.parse(localStorage.getItem('qualityResponses') || '[]');
+        let charts = {};
+        let selectedType = 'express';
+
+        function analyzeText(text) {
+            const results = [];
+            const lowerText = text.toLowerCase();
+            for (const [dimId, dimData] of Object.entries(dimensionKeywords)) {
+                for (const kw of dimData.keywords) {
+                    if (lowerText.includes(kw.toLowerCase())) {
+                        results.push(dimId);
+                        break;
+                    }
+                }
+            }
+            return [...new Set(results)];
+        }
+
+        function getDimTags(dimIds, type) {
+            if (!dimIds || dimIds.length === 0) return '<span class="dim-tag tag-none">未识别</span>';
+            return dimIds.map(id => {
+                const d = dimensionKeywords[id];
+                return `<span class="dim-tag ${type === 'met' ? 'tag-met' : 'tag-missing'}">${d.icon} ${d.name}</span>`;
+            }).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('currentUrl').textContent = window.location.href.split('#')[0];
+            if (window.location.hash === '#/teacher') showSection('teacher');
+        });
+
+        function selectType(el, type) {
+            selectedType = type;
+            document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function submitForm(e) {
+            e.preventDefault();
+            const itemName = document.getElementById('itemName').value.trim();
+            const nickname = document.getElementById('nickname').value.trim();
+            const metText = document.getElementById('metText').value.trim();
+            const missingText = document.getElementById('missingText').value.trim();
+
+            const metDims = analyzeText(metText);
+            const missingDims = analyzeText(missingText);
+
+            responses.push({
+                id: Date.now(), type: selectedType, itemName, nickname, metText, missingText, metDims, missingDims,
+                timestamp: new Date().toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+            });
+            localStorage.setItem('qualityResponses', JSON.stringify(responses));
+
+            document.getElementById('studentForm').classList.add('hidden');
+            document.getElementById('successMessage').classList.remove('hidden');
+
+            if (!document.getElementById('teacher-section').classList.contains('hidden-section')) {
+                updateTeacherView();
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('studentForm').reset();
+            document.getElementById('studentForm').classList.remove('hidden');
+            document.getElementById('successMessage').classList.add('hidden');
+            selectType(document.getElementById('type-express'), 'express');
+        }
+
+        function showSection(section) {
+            const studentSec = document.getElementById('student-section');
+            const teacherSec = document.getElementById('teacher-section');
+            const navStudent = document.getElementById('nav-student');
+            const navTeacher = document.getElementById('nav-teacher');
+
+            if (section === 'student') {
+                studentSec.classList.remove('hidden-section');
+                teacherSec.classList.add('hidden-section');
+                navStudent.className = 'px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white';
+                navTeacher.className = 'px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100';
+                window.location.hash = '';
+            } else {
+                studentSec.classList.add('hidden-section');
+                teacherSec.classList.remove('hidden-section');
+                navTeacher.className = 'px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white';
+                navStudent.className = 'px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100';
+                window.location.hash = '#/teacher';
+                updateTeacherView();
+                generateQR();
+            }
+        }
+
+        function generateQR() {
+            const container = document.getElementById('qrcode');
+            container.innerHTML = '';
+            new QRCode(container, {
+                text: window.location.href.split('#')[0],
+                width: 180, height: 180,
+                colorDark: '#2563eb', colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href.split('#')[0]).then(() => alert('链接已复制！'));
+        }
+
+        function updateTeacherView() {
+            updateStats();
+            updateCharts();
+            updateTable();
+        }
+
+        function updateStats() {
+            const total = responses.length;
+            document.getElementById('statTotal').textContent = total;
+
+            if (total === 0) {
+                ['statMetAvg', 'statMissingAvg', 'statTopMet', 'statTopMissing'].forEach(id => document.getElementById(id).textContent = '-');
+                return;
+            }
+
+            const metCounts = {}, missingCounts = {};
+            for (const id of Object.keys(dimensionKeywords)) { metCounts[id] = 0; missingCounts[id] = 0; }
+            let totalMet = 0, totalMissing = 0;
+
+            responses.forEach(r => {
+                r.metDims.forEach(id => { metCounts[id]++; totalMet++; });
+                r.missingDims.forEach(id => { missingCounts[id]++; totalMissing++; });
+            });
+
+            document.getElementById('statMetAvg').textContent = (totalMet / total).toFixed(1);
+            document.getElementById('statMissingAvg').textContent = (totalMissing / total).toFixed(1);
+
+            const topMet = Object.entries(metCounts).sort((a, b) => b[1] - a[1])[0];
+            const topMissing = Object.entries(missingCounts).sort((a, b) => b[1] - a[1])[0];
+
+            document.getElementById('statTopMet').textContent = dimensionKeywords[topMet[0]]?.name || '-';
+            document.getElementById('statTopMissing').textContent = dimensionKeywords[topMissing[0]]?.name || '-';
+        }
+
+        function updateCharts() {
+            const dimIds = Object.keys(dimensionKeywords);
+            const dimNames = dimIds.map(id => dimensionKeywords[id].name);
+            const metCounts = dimIds.map(id => responses.filter(r => r.metDims.includes(id)).length);
+            const missingCounts = dimIds.map(id => responses.filter(r => r.missingDims.includes(id)).length);
+
+            Object.values(charts).forEach(c => c.destroy());
+
+            const commonOptions = {
+                responsive: true,
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                plugins: { legend: { display: false } }
+            };
+
+            charts.met = new Chart(document.getElementById('metChart'), {
+                type: 'bar',
+                data: { labels: dimNames, datasets: [{ data: metCounts, backgroundColor: '#2563eb', borderRadius: 6 }] },
+                options: commonOptions
+            });
+
+            charts.missing = new Chart(document.getElementById('missingChart'), {
+                type: 'bar',
+                data: { labels: dimNames, datasets: [{ data: missingCounts, backgroundColor: '#dc2626', borderRadius: 6 }] },
+                options: commonOptions
+            });
+
+            charts.compare = new Chart(document.getElementById('compareChart'), {
+                type: 'radar',
+                data: {
+                    labels: dimNames,
+                    datasets: [
+                        { label: '满足', data: metCounts, backgroundColor: 'rgba(37, 99, 235, 0.2)', borderColor: '#2563eb', pointBackgroundColor: '#2563eb' },
+                        { label: '缺失', data: missingCounts, backgroundColor: 'rgba(220, 38, 38, 0.2)', borderColor: '#dc2626', pointBackgroundColor: '#dc2626' }
+                    ]
+                },
+                options: { responsive: true, scales: { r: { beginAtZero: true } } }
+            });
+        }
+
+        function updateTable() {
+            const tbody = document.getElementById('dataTable');
+            tbody.innerHTML = '';
+
+            if (responses.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="px-3 py-8 text-center text-gray-400">暂无数据</td></tr>';
+                return;
+            }
+
+            responses.slice().reverse().forEach((r, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50';
+                tr.innerHTML = `
+                    <td class="px-3 py-2 text-gray-400">${responses.length - idx}</td>
+                    <td class="px-3 py-2 font-medium text-gray-800">${r.itemName}</td>
+                    <td class="px-3 py-2 text-gray-600 max-w-xs truncate" title="${r.metText}">${r.metText}</td>
+                    <td class="px-3 py-2">${getDimTags(r.metDims, 'met')}</td>
+                    <td class="px-3 py-2 text-gray-600 max-w-xs truncate" title="${r.missingText}">${r.missingText}</td>
+                    <td class="px-3 py-2">${getDimTags(r.missingDims, 'missing')}</td>
+                    <td class="px-3 py-2 text-gray-400 text-xs whitespace-nowrap">${r.timestamp}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function generateReport() {
+            if (responses.length === 0) { alert('暂无数据！'); return; }
+
+            const metCounts = {}, missingCounts = {};
+            for (const id of Object.keys(dimensionKeywords)) { metCounts[id] = 0; missingCounts[id] = 0; }
+            responses.forEach(r => {
+                r.metDims.forEach(id => metCounts[id]++);
+                r.missingDims.forEach(id => missingCounts[id]++);
+            });
+
+            const total = responses.length;
+            const dimIds = Object.keys(dimensionKeywords);
+            const metPct = dimIds.map(id => ({...dimensionKeywords[id], id, count: metCounts[id], pct: Math.round(metCounts[id]/total*100)})).sort((a,b) => b.count - a.count);
+            const missPct = dimIds.map(id => ({...dimensionKeywords[id], id, count: missingCounts[id], pct: Math.round(missingCounts[id]/total*100)})).sort((a,b) => b.count - a.count);
+
+            const content = document.getElementById('reportContent');
+            content.innerHTML = `
+                <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+                    <h3 class="font-bold text-blue-900 mb-2">课堂概况</h3>
+                    <p class="text-blue-800 text-sm">本次互动共有 <strong>${total}名</strong> 学生参与，围绕"快递/外卖质量特性"从<strong>性能、寿命、可靠性、安全性、经济性</strong>五维度进行评价。系统通过关键词自动匹配，将学生的自由描述归类到五个维度。</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-green-50 rounded-xl p-4 border border-green-100">
+                        <h3 class="font-bold text-green-900 mb-3 text-sm">主要满足的质量特性</h3>
+                        ${metPct.filter(d=>d.count>0).map((d,i)=>`
+                            <div class="mb-2">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="flex items-center gap-1"><span>${d.icon}</span><span class="font-medium text-green-900">${d.name}</span></span>
+                                    <span class="text-green-700">${d.count}人 (${d.pct}%)</span>
+                                </div>
+                                <div class="w-full bg-green-200 rounded-full h-2"><div class="bg-green-600 h-2 rounded-full" style="width:${d.pct}%"></div></div>
+                            </div>
+                        `).join('')}
+                        ${metPct.filter(d=>d.count===0).length>0 ? `<p class="text-sm text-green-700 mt-2">注：${metPct.filter(d=>d.count===0).map(d=>d.name).join('、')} 未被识别。</p>` : ''}
+                    </div>
+                    <div class="bg-red-50 rounded-xl p-4 border border-red-100">
+                        <h3 class="font-bold text-red-900 mb-3 text-sm">主要缺失的质量特性</h3>
+                        ${missPct.filter(d=>d.count>0).map((d,i)=>`
+                            <div class="mb-2">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="flex items-center gap-1"><span>${d.icon}</span><span class="font-medium text-red-900">${d.name}</span></span>
+                                    <span class="text-red-700">${d.count}人 (${d.pct}%)</span>
+                                </div>
+                                <div class="w-full bg-red-200 rounded-full h-2"><div class="bg-red-600 h-2 rounded-full" style="width:${d.pct}%"></div></div>
+                            </div>
+                        `).join('')}
+                        ${missPct.filter(d=>d.count===0).length>0 ? `<p class="text-sm text-red-700 mt-2">注：${missPct.filter(d=>d.count===0).map(d=>d.name).join('、')} 未被识别。</p>` : ''}
+                    </div>
+                </div>
+                <div class="bg-purple-50 rounded-xl p-4 border border-purple-100">
+                    <h3 class="font-bold text-purple-900 mb-2 text-sm">教学洞察</h3>
+                    <div class="text-purple-800 text-sm space-y-2">
+                        <p><strong>1. 学生认知特点：</strong>学生最容易感知的是<strong>${metPct[0].name}</strong>和<strong>${missPct[0].name}</strong>。</p>
+                        <p><strong>2. 引导重点：</strong>针对${missPct[0].name}的高缺失率，可引导学生思考：是行业标准不足还是企业执行不到位？</p>
+                        <p><strong>3. 课堂延伸：</strong>讨论"如何在有限成本下优化最缺失维度"，引入质量成本概念。</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('reportModal').classList.remove('hidden');
+            document.getElementById('reportModal').classList.add('flex');
+        }
+
+        function closeReport() {
+            document.getElementById('reportModal').classList.add('hidden');
+            document.getElementById('reportModal').classList.remove('flex');
+        }
+
+        async function downloadReportPDF() {
+            const { jsPDF } = window.jspdf;
+            const canvas = await html2canvas(document.getElementById('reportContent'), { scale: 2 });
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const imgWidth = 190, pageHeight = 277;
+            const imgHeight = canvas.height * imgWidth / canvas.width;
+            pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+            pdf.save('课堂互动分析报告.pdf');
+        }
+
+        function exportData() {
+            if (responses.length === 0) { alert('暂无数据！'); return; }
+            let csv = '\uFEFF序号,类型,物品,满足描述,满足归类,缺失描述,缺失归类,时间\n';
+            responses.forEach((r, i) => {
+                csv += `${i+1},${r.type==='express'?'快递':'外卖'},${r.itemName},"${r.metText}","${r.metDims.map(id=>dimensionKeywords[id].name).join('、')}","${r.missingText}","${r.missingDims.map(id=>dimensionKeywords[id].name).join('、')}",${r.timestamp}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = '课堂互动数据.csv';
+            link.click();
+        }
+
+        function clearAllData() {
+            if (!confirm('确定清空所有数据？不可恢复！')) return;
+            responses = [];
+            localStorage.removeItem('qualityResponses');
+            updateTeacherView();
+        }
+
+        function loadDemoData() {
+            responses = [
+                { id: 1, type: 'express', itemName: '京东蓝牙耳机', metText: '音质很好，包装严实，功能齐全', missingText: '配送费有点贵，性价比不高', metDims: ['performance','safety'], missingDims: ['economy'], timestamp: '07-03 14:30' },
+                { id: 2, type: 'food', itemName: '美团奶茶', metText: '用了优惠券很便宜，口感不错', missingText: '比预计时间晚了20分钟，不够热乎', metDims: ['economy','performance'], missingDims: ['reliability','performance'], timestamp: '07-03 14:32' },
+                { id: 3, type: 'express', itemName: '顺丰文件', metText: '准时送达且包装完好，很可靠', missingText: '运费较高，价格偏贵', metDims: ['reliability','safety'], missingDims: ['economy'], timestamp: '07-03 14:35' },
+                { id: 4, type: 'express', itemName: '拼多多水果', metText: '价格便宜，经济实惠', missingText: '果子有烂的，不新鲜，物流也慢', metDims: ['economy'], missingDims: ['performance','reliability'], timestamp: '07-03 14:38' },
+                { id: 5, type: 'food', itemName: '饿了么便当', metText: '味道不错，卫生条件看起来可以，价格实惠', missingText: '放久了会变凉，保温不够', metDims: ['performance','safety','economy'], missingDims: ['performance'], timestamp: '07-03 14:40' },
+                { id: 6, type: 'express', itemName: '淘宝衣服', metText: '款式好看，价格便宜', missingText: '发货延迟了三天，不靠谱', metDims: ['performance','economy'], missingDims: ['reliability'], timestamp: '07-03 14:42' },
+                { id: 7, type: 'food', itemName: '盒马蔬菜', metText: '很新鲜，包装也好，保质期长', missingText: '比菜市场贵不少，价格高', metDims: ['performance','safety','lifespan'], missingDims: ['economy'], timestamp: '07-03 14:45' },
+                { id: 8, type: 'express', itemName: '中通书籍', metText: '准时到了，送达时间可靠', missingText: '书角被压皱了，包装太简单，有破损', metDims: ['reliability'], missingDims: ['performance','safety'], timestamp: '07-03 14:48' }
+            ];
+            localStorage.setItem('qualityResponses', JSON.stringify(responses));
+            updateTeacherView();
+        }
+
+        document.getElementById('reportModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeReport(); });
+    </script>
+</body>
+</html>
